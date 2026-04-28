@@ -10,10 +10,16 @@ https://pypi.tuna.tsinghua.edu.cn/simple
 
 ## Create the Environment
 
-From the repository root:
+Clone nanobot first. The `nanobot/` directory is intentionally ignored by this repository, so it is not present after cloning ARTA:
 
 ```bash
 cd /root/project/agent_runtime_trace_analyzer
+git clone https://github.com/HKUDS/nanobot.git nanobot
+```
+
+Then create the environment:
+
+```bash
 bash scripts/create_env.sh
 ```
 
@@ -96,6 +102,7 @@ If you do not use the setup script, the equivalent commands are:
 
 ```bash
 python -m venv .venv
+git clone https://github.com/HKUDS/nanobot.git nanobot
 .venv/bin/python -m pip install \
   --index-url https://pypi.tuna.tsinghua.edu.cn/simple \
   -e '.[dev]' \

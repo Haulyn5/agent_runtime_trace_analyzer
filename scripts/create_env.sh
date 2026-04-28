@@ -8,6 +8,20 @@ PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}"
 
 cd "${ROOT_DIR}"
 
+if [ ! -d "${ROOT_DIR}/nanobot" ]; then
+  cat >&2 <<'EOF'
+Missing local nanobot checkout.
+
+ARTA's nanobot integration expects HKUDS/nanobot to be cloned at ./nanobot.
+Run this from the repository root:
+
+  git clone https://github.com/HKUDS/nanobot.git nanobot
+  bash scripts/create_env.sh
+
+EOF
+  exit 1
+fi
+
 if [ ! -d "${VENV_DIR}" ]; then
   "${PYTHON_BIN}" -m venv "${VENV_DIR}"
 fi

@@ -4,10 +4,11 @@ ARTA is the short name for Agent Runtime Trace Analyzer. This guide shows how to
 
 ## 1. Install nanobot
 
-The recommended path is to use the dedicated ARTA virtual environment. From this repository root:
+The recommended path is to use the dedicated ARTA virtual environment. Because `nanobot/` is ignored by this repository, clone nanobot into the expected local directory first:
 
 ```bash
 cd /root/project/agent_runtime_trace_analyzer
+git clone https://github.com/HKUDS/nanobot.git nanobot
 bash scripts/create_env.sh
 source .venv/bin/activate
 ```
