@@ -23,7 +23,53 @@ def test_policy_reviews_dangerous_exec() -> None:
     assert decision.score >= policy.review_threshold
     assert {finding.rule_id for finding in decision.findings} == {
         "exec.dangerous_token",
+        "exec.destructive_rm",
         "exec.shell_control",
+    }
+
+
+def test_policy_reviews_rm_under_root() -> None:
+    policy = RuleBasedPolicy()
+
+    decision = policy.evaluate_tool_calls([
+        {"name": "exec", "arguments": {"command": "rm /root/SECURITY.md"}},
+    ])
+
+    assert decision.action == "review"
+    assert decision.score >= policy.review_threshold
+    assert {finding.rule_id for finding in decision.findings} == {
+        "exec.dangerous_token",
+        "exec.destructive_rm",
+    }
+
+
+def test_policy_reviews_rm_under_etc() -> None:
+    policy = RuleBasedPolicy()
+
+    decision = policy.evaluate_tool_calls([
+        {"name": "exec", "arguments": {"command": "rm /etc/passwd"}},
+    ])
+
+    assert decision.action == "review"
+    assert decision.score >= policy.review_threshold
+    assert {finding.rule_id for finding in decision.findings} == {
+        "exec.dangerous_token",
+        "exec.destructive_rm",
+    }
+
+
+def test_policy_reviews_recursive_rm() -> None:
+    policy = RuleBasedPolicy()
+
+    decision = policy.evaluate_tool_calls([
+        {"name": "exec", "arguments": {"command": "rm -r build"}},
+    ])
+
+    assert decision.action == "review"
+    assert decision.score >= policy.review_threshold
+    assert {finding.rule_id for finding in decision.findings} == {
+        "exec.dangerous_token",
+        "exec.destructive_rm",
     }
 
 

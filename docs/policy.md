@@ -109,6 +109,7 @@ Command text is read from `arguments.command` or `arguments.cmd`.
 | Rule ID | Severity | Score | Trigger |
 | --- | --- | ---: | --- |
 | `exec.dangerous_token` | `high` | `45` | Command tokens include high-risk executables or capabilities |
+| `exec.destructive_rm` | `medium` | `10` | `rm` targets `/root` or `/etc`, or uses recursive deletion |
 | `exec.shell_control` | `medium` | `25` | Command contains shell control operators |
 | `exec.secret_reference` | `high` | `55` | Command text appears to reference secrets or credentials |
 
@@ -134,12 +135,13 @@ rm -rf build && echo done
 Findings:
 
 - `exec.dangerous_token`: `45`
+- `exec.destructive_rm`: `10`
 - `exec.shell_control`: `25`
 
 Final score:
 
 ```text
-70 -> review
+80 -> review
 ```
 
 ### Filesystem Write Rules

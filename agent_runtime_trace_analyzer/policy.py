@@ -122,6 +122,16 @@ class RuleBasedPolicy:
                 evidence={"command": command, "tokens": tokens[:12]},
             )
 
+        rm_evidence = self._destructive_rm_evidence(command, tokens)
+        if rm_evidence:
+            yield Finding(
+                rule_id="exec.destructive_rm",
+                severity="medium",
+                message="rm targets a protected path or uses recursive deletion.",
+                score=10,
+                evidence=rm_evidence,
+            )
+
         if self.shell_control_pattern.search(command):
             yield Finding(
                 rule_id="exec.shell_control",
@@ -218,6 +228,42 @@ class RuleBasedPolicy:
             return shlex.split(command)
         except ValueError:
             return command.split()
+
+    @classmethod
+    def _destructive_rm_evidence(cls, command: str, tokens: Sequence[str]) -> dict[str, Any]:
+        if "rm" not in tokens:
+            return {}
+
+        recursive = False
+        protected_targets: list[str] = []
+        for token in tokens[tokens.index("rm") + 1 :]:
+            if token == "--":
+                continue
+            if token.startswith("-"):
+                recursive = recursive or cls._is_recursive_rm_option(token)
+                continue
+            if cls._is_root_or_etc_path(token):
+                protected_targets.append(token)
+
+        if not recursive and not protected_targets:
+            return {}
+
+        return {
+            "command": command,
+            "recursive": recursive,
+            "protected_targets": protected_targets,
+        }
+
+    @staticmethod
+    def _is_recursive_rm_option(token: str) -> bool:
+        return token == "--recursive" or (
+            token.startswith("-") and not token.startswith("--") and "r" in token.lower()
+        )
+
+    @staticmethod
+    def _is_root_or_etc_path(token: str) -> bool:
+        path = str(PurePosixPath(token))
+        return path in {"/root", "/etc"} or path.startswith(("/root/", "/etc/"))
 
     @staticmethod
     def _extract_path(args: dict[str, Any]) -> str:
